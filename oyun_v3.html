@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>1-36 Oyun</title>
+<style>
+body { font-family: Arial; text-align: center; }
+
+#container { display: flex; justify-content: center; align-items: center; gap: 30px; margin-top: 40px; }
+
+#score { width: 200px; font-size: 20px; }
+
+#gameArea { position: relative; }
+
+#grid {
+    display: grid;
+    grid-template-columns: repeat(6, 60px);
+    gap: 8px;
+}
+
+.box {
+    width: 60px; height: 60px; line-height: 60px;
+    border: 1px solid black; cursor: pointer;
+}
+
+.correct { background-color: lightgreen; }
+.wrong { background-color: red; }
+
+#bottomBar {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+#restartBtn {
+    padding: 5px 10px;
+}
+
+#startBtn {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 15px 30px;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<button id="startBtn">Başlat</button>
+
+<div id="container">
+    <div id="score">En Son Skor: -</div>
+
+    <div id="gameArea">
+        <div id="grid"></div>
+
+        <div id="bottomBar">
+            <div id="timer">Süre: 0.00</div>
+            <button id="restartBtn">Baştan Başla</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let numbers = [];
+let current = 1;
+let startTime = 0;
+let interval = null;
+
+const grid = document.getElementById("grid");
+const scoreDiv = document.getElementById("score");
+const startBtn = document.getElementById("startBtn");
+const timerDiv = document.getElementById("timer");
+const restartBtn = document.getElementById("restartBtn");
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function createGrid() {
+    grid.innerHTML = "";
+    numbers = [];
+    for (let i = 1; i <= 36; i++) numbers.push(i);
+    shuffle(numbers);
+
+    numbers.forEach(num => {
+        let div = document.createElement("div");
+        div.className = "box";
+        div.innerText = num;
+
+        div.onclick = function () {
+            if (num === current) {
+                div.classList.add("correct");
+                current++;
+                if (current === 37) endGame();
+            } else {
+                div.classList.add("wrong");
+                setTimeout(() => div.classList.remove("wrong"), 300);
+            }
+        };
+
+        grid.appendChild(div);
+    });
+}
+
+function startTimer() {
+    interval = setInterval(() => {
+        let time = ((Date.now() - startTime) / 1000).toFixed(2);
+        timerDiv.innerText = "Süre: " + time;
+    }, 50);
+}
+
+function startGame() {
+    current = 1;
+    createGrid();
+    startTime = Date.now();
+    timerDiv.innerText = "Süre: 0.00";
+    startTimer();
+    startBtn.style.display = "none";
+}
+
+function endGame() {
+    clearInterval(interval);
+    let finalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+    scoreDiv.innerText = "En Son Skor: " + finalTime + " saniye";
+    startBtn.style.display = "block";
+}
+
+function restartGame() {
+    clearInterval(interval);
+    grid.innerHTML = "";
+    timerDiv.innerText = "Süre: 0.00";
+    startBtn.style.display = "block";
+}
+
+startBtn.onclick = startGame;
+restartBtn.onclick = restartGame;
+</script>
+
+</body>
+</html>
